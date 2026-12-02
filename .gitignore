@@ -1,0 +1,13 @@
+/.env.local
+/.env.local.php
+/.env.*.local
+/vendor/
+/var/
+/.phpunit.cache/
+/ia-traces/
+*.zip
+.idea/
+.vscode/
+
+.env
+build_project.py
