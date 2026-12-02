@@ -1,5 +1,7 @@
 # Installation
 
+Dépôt source : [https://github.com/RoumaissaBACHA/emc-pfe-restaurant.git](https://github.com/RoumaissaBACHA/emc-pfe-restaurant.git)
+
 ## Prérequis
 
 - **Docker Desktop** (ou Docker Engine) avec Docker Compose v2. Rien d’autre n’est nécessaire.
