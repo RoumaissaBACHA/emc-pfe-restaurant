@@ -1,0 +1,4 @@
+twig:
+    file_name_pattern: '*.twig'
+    date:
+        timezone: 'Africa/Casablanca'

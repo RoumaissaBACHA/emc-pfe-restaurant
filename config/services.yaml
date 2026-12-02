@@ -1,0 +1,17 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/Entity/'
+            - '../src/Enum/'
+            - '../src/Dto/'
+            - '../src/Exception/'
+            - '../src/Kernel.php'
+
+    App\Service\OpenFoodFactsService:
+        arguments:
+            $userAgent: '%env(OFF_USER_AGENT)%'
