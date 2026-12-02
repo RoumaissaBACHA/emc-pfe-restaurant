@@ -1,0 +1,34 @@
+services:
+  db:
+    image: mysql:8.0
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    environment:
+      MYSQL_DATABASE: restaurant
+      MYSQL_USER: app
+      MYSQL_PASSWORD: ${DB_PASSWORD:-app_local_only}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_local_only}
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 20s
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+    environment:
+      APP_ENV: dev
+      APP_SECRET: ${APP_SECRET:-local_dev_secret_change_me}
+      DATABASE_URL: "mysql://app:${DB_PASSWORD:-app_local_only}@db:3306/restaurant?serverVersion=8.0.36&charset=utf8mb4"
+      OFF_USER_AGENT: "RestaurantEMC-PFE/1.0 (docker local)"
+
+volumes:
+  db_data:
