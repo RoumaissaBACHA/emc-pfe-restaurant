@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+{% block title %}Préparations de base{% endblock %}
+{% block body %}
+<div class="bar"><h1>Préparations de base</h1><a class="btn" href="{{ path('preparation_new') }}">+ Nouvelle préparation</a></div>
+<p class="muted">Sauces, pâtes, fonds… réutilisables dans plusieurs plats. Elles ne sont pas stockées : leur consommation est décomposée en ingrédients.</p>
+<table>
+    <thead><tr><th>Nom</th><th class="num">Rendement</th><th class="num">Ingrédients</th><th></th></tr></thead>
+    <tbody>
+    {% for p in preparations %}
+        <tr>
+            <td><a href="{{ path('preparation_show', {id: p.id}) }}">{{ p.nom }}</a></td>
+            <td class="num">{{ m.qte(p.rendementQuantite) }} {{ p.rendementUnite.value }}</td>
+            <td class="num">{{ p.lignes|length }}</td>
+            <td>{{ m.supprimer(path('preparation_delete', {id: p.id}), 'del_preparation_' ~ p.id) }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

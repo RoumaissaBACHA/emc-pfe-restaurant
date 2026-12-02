@@ -1,0 +1,68 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+{% block title %}Tableau de bord{% endblock %}
+{% block body %}
+<h1>Tableau de bord</h1>
+<div class="grid">
+    <div class="card"><div class="muted">Plats vendus</div><div class="kpi">{{ totaux.quantite }}</div></div>
+    <div class="card"><div class="muted">CA HT</div><div class="kpi">{{ m.mad(totaux.ca) }}</div></div>
+    <div class="card"><div class="muted">Coût matière réel (figé)</div><div class="kpi">{{ m.mad(totaux.cout) }}</div></div>
+    <div class="card"><div class="muted">Marge brute réelle</div><div class="kpi">{{ m.mad(totaux.marge) }}</div></div>
+</div>
+
+{% if indisponibles %}
+<div class="flash warning"><strong>Plats indisponibles (ingrédient manquant) :</strong> {% for p in indisponibles %}<a href="{{ path('plat_show', {id: p.id}) }}">{{ p.nom }}</a>{{ not loop.last ? ', ' : '' }}{% endfor %}</div>
+{% endif %}
+
+<h2>Plats les plus vendus</h2>
+<table>
+    <thead><tr><th>Plat</th><th class="num">Quantité</th><th class="num">CA HT</th><th class="num">Marge réelle</th></tr></thead>
+    <tbody>
+    {% for l in top %}
+        <tr><td>{{ l.plat.nom }}</td><td class="num">{{ l.quantite }}</td><td class="num">{{ m.mad(l.caHt) }}</td><td class="num">{{ m.mad(l.margeReelle) }}</td></tr>
+    {% else %}
+        <tr><td colspan="4" class="muted">Aucune vente enregistrée.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<h2>Marge par plat</h2>
+<p class="muted">Théorique = prix HT − coût matière au coût moyen actuel. Réelle = ventes passées avec le coût figé au moment du service.</p>
+<table>
+    <thead><tr><th>Plat</th><th class="num">Prix HT</th><th class="num">Coût actuel</th><th class="num">Marge unit.</th><th class="num">Taux</th><th class="num">Vendus</th><th class="num">Coût réel</th><th class="num">Marge réelle</th></tr></thead>
+    <tbody>
+    {% for l in marges %}
+        <tr>
+            <td><a href="{{ path('plat_show', {id: l.plat.id}) }}">{{ l.plat.nom }}</a></td>
+            <td class="num">{{ m.mad(l.prixHt) }}</td>
+            <td class="num">{{ m.mad(l.coutActuel) }}</td>
+            <td class="num">{{ m.mad(l.margeUnitaire) }}</td>
+            <td class="num"><span class="badge {{ l.tauxMarge < 0.5 ? 'warn' : 'ok' }}">{{ m.pct(l.tauxMarge) }}</span></td>
+            <td class="num">{{ l.quantite }}</td>
+            <td class="num">{{ m.mad(l.coutReel) }}</td>
+            <td class="num">{{ m.mad(l.margeReelle) }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<h2>Suggestions de réapprovisionnement</h2>
+<table>
+    <thead><tr><th>Ingrédient</th><th class="num">Stock</th><th class="num">Seuil</th><th class="num">Manque</th><th>Produit conseillé (le moins cher)</th><th class="num">À commander</th><th class="num">Coût estimé</th></tr></thead>
+    <tbody>
+    {% for s in suggestions %}
+        <tr class="alerte">
+            <td>{{ s.ingredient.nom }} {% if s.rupture %}<span class="badge danger">rupture</span>{% endif %}</td>
+            <td class="num">{{ m.qte(s.ingredient.stockActuel) }} {{ s.ingredient.uniteBase.value }}</td>
+            <td class="num">{{ m.qte(s.ingredient.seuilAlerte) }}</td>
+            <td class="num">{{ m.qte(s.manque) }} {{ s.ingredient.uniteBase.value }}</td>
+            <td>{% if s.produit %}{{ s.produit.designation }} <span class="muted">({{ s.produit.fournisseur.nom }})</span>{% else %}<span class="muted">aucun produit référencé</span>{% endif %}</td>
+            <td class="num">{{ s.nombre ?? '—' }}</td>
+            <td class="num">{% if s.cout is not null %}{{ m.mad(s.cout) }}{% else %}—{% endif %}</td>
+        </tr>
+    {% else %}
+        <tr><td colspan="7" class="muted">Tous les stocks sont au-dessus de leur seuil.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

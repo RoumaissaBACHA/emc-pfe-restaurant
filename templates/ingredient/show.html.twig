@@ -1,0 +1,73 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+{% block title %}{{ ingredient.nom }}{% endblock %}
+{% block body %}
+<div class="bar">
+    <h1>{{ ingredient.nom }}</h1>
+    <div>
+        <a class="btn sec" href="{{ path('ingredient_edit', {id: ingredient.id}) }}">Modifier</a>
+        {{ m.supprimer(path('ingredient_delete', {id: ingredient.id}), 'del_ingredient_' ~ ingredient.id) }}
+    </div>
+</div>
+<div class="grid">
+    <div class="card"><div class="muted">Stock</div><div class="kpi">{{ m.qte(ingredient.stockActuel) }} {{ ingredient.uniteBase.value }}</div>{% if ingredient.estEnAlerte %}<span class="badge danger">sous le seuil d’alerte</span>{% endif %}</div>
+    <div class="card"><div class="muted">Seuil / cible</div><div class="kpi">{{ m.qte(ingredient.seuilAlerte) }} / {{ m.qte(ingredient.stockCible) }}</div></div>
+    <div class="card"><div class="muted">Coût moyen pondéré</div><div class="kpi">{{ ingredient.coutMoyenUnitaire|number_format(4, ',', ' ') }} MAD/{{ ingredient.uniteBase.value }}</div></div>
+    <div class="card"><div class="muted">Allergènes (tous produits)</div>
+        {% for a in allergenes.allergenes %}<span class="badge allergene">{{ a.label }}</span> {% endfor %}
+        {% if allergenes.inconnu %}<span class="badge warn">Information inconnue</span>{% elseif allergenes.averifier %}<span class="badge warn">À vérifier</span>{% elseif allergenes.allergenes is empty %}<span class="badge ok">Aucun</span>{% endif %}
+    </div>
+</div>
+
+<div class="bar"><h2>Produits fournisseurs</h2><a class="btn" href="{{ path('produit_new', {id: ingredient.id}) }}">+ Ajouter un produit</a></div>
+<table>
+    <thead><tr><th>Désignation</th><th>Fournisseur</th><th>Conditionnement</th><th class="num">Prix</th><th>EAN</th><th>Allergènes</th><th></th></tr></thead>
+    <tbody>
+    {% for p in ingredient.produits %}
+        <tr>
+            <td>{{ p.designation }}{% if p.offNom %}<div class="muted">OFF : {{ p.offNom }}</div>{% endif %}</td>
+            <td>{{ p.fournisseur.nom }}</td>
+            <td>{{ m.qte(p.conditionnementQuantite) }} {{ p.conditionnementUnite.value }}</td>
+            <td class="num">{{ m.mad(p.prixAchat) }}</td>
+            <td>{{ p.codeBarres ?? '—' }}</td>
+            <td>
+                <span class="badge {{ p.statutAllergenes.value == 'inconnu' or p.statutAllergenes.value == 'incoherent' ? 'warn' : 'ok' }}">{{ p.statutAllergenes.label }}</span>
+                {% for a in p.allergenesEnum %}<span class="badge allergene">{{ a.label }}</span> {% endfor %}
+                {% if p.offMessage %}<div class="muted">{{ p.offMessage }}</div>{% endif %}
+            </td>
+            <td>
+                {% if p.codeBarres %}
+                <form method="post" action="{{ path('produit_sync', {id: p.id}) }}" class="inline">
+                    <input type="hidden" name="_token" value="{{ csrf_token('off_produit_' ~ p.id) }}">
+                    <button class="btn small">Synchroniser Open Food Facts</button>
+                </form>
+                {% endif %}
+                <a class="btn small sec" href="{{ path('produit_allergenes', {id: p.id}) }}">Allergènes manuels</a>
+                <a class="btn small sec" href="{{ path('produit_edit', {id: p.id}) }}">Modifier</a>
+                {{ m.supprimer(path('produit_delete', {id: p.id}), 'del_produit_' ~ p.id) }}
+            </td>
+        </tr>
+    {% else %}
+        <tr><td colspan="7" class="muted">Aucun produit référencé : impossible de réceptionner un achat.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<h2>Derniers mouvements de stock</h2>
+<table>
+    <thead><tr><th>Date</th><th>Type</th><th class="num">Quantité</th><th class="num">Stock après</th><th>Détail</th></tr></thead>
+    <tbody>
+    {% for mv in mouvements %}
+        <tr>
+            <td>{{ mv.createdAt|date('d/m/Y H:i') }}</td>
+            <td>{{ mv.type.label }}{% if mv.motif %} <span class="badge">{{ mv.motif.label }}</span>{% endif %}</td>
+            <td class="num">{{ mv.quantite > 0 ? '+' : '' }}{{ m.qte(mv.quantite) }}</td>
+            <td class="num">{{ m.qte(mv.stockApres) }}</td>
+            <td class="muted">{{ mv.commentaire }}</td>
+        </tr>
+    {% else %}
+        <tr><td colspan="5" class="muted">Aucun mouvement.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

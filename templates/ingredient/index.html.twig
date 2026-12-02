@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+{% block title %}Ingrédients{% endblock %}
+{% block body %}
+<div class="bar"><h1>Ingrédients</h1><a class="btn" href="{{ path('ingredient_new') }}">+ Nouvel ingrédient</a></div>
+<table>
+    <thead><tr><th>Nom</th><th>Unité de base</th><th class="num">Stock</th><th class="num">Seuil</th><th class="num">Cible</th><th class="num">Coût moyen / unité</th><th></th></tr></thead>
+    <tbody>
+    {% for i in ingredients %}
+        <tr class="{{ i.estEnAlerte ? 'alerte' : '' }}">
+            <td><a href="{{ path('ingredient_show', {id: i.id}) }}">{{ i.nom }}</a></td>
+            <td>{{ i.uniteBase.value }}</td>
+            <td class="num">{{ m.qte(i.stockActuel) }} {% if i.estEnAlerte %}<span class="badge danger">sous le seuil</span>{% endif %}</td>
+            <td class="num">{{ m.qte(i.seuilAlerte) }}</td>
+            <td class="num">{{ m.qte(i.stockCible) }}</td>
+            <td class="num">{{ i.coutMoyenUnitaire|number_format(4, ',', ' ') }}</td>
+            <td><a class="btn small sec" href="{{ path('ingredient_edit', {id: i.id}) }}">Modifier</a></td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

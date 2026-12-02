@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+{% block title %}Menus{% endblock %}
+{% block body %}
+<div class="bar"><h1>Menus</h1><a class="btn" href="{{ path('menu_new') }}">+ Nouveau menu</a></div>
+<table>
+    <thead><tr><th>Nom</th><th class="num">Prix TTC</th><th class="num">Étapes</th><th>Statut</th><th></th></tr></thead>
+    <tbody>
+    {% for menu in menus %}
+        <tr>
+            <td><a href="{{ path('menu_show', {id: menu.id}) }}">{{ menu.nom }}</a></td>
+            <td class="num">{{ m.mad(menu.prix) }}</td>
+            <td class="num">{{ menu.etapes|length }}</td>
+            <td>{% if not menu.actif %}<span class="badge">Inactif</span>{% elseif menu.estDisponible %}<span class="badge ok">Disponible</span>{% else %}<span class="badge danger">Indisponible</span>{% endif %}</td>
+            <td>{{ m.supprimer(path('menu_delete', {id: menu.id}), 'del_menu_' ~ menu.id) }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

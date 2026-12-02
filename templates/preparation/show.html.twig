@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+{% block title %}{{ preparation.nom }}{% endblock %}
+{% block body %}
+<div class="bar">
+    <h1>{{ preparation.nom }}</h1>
+    <a class="btn sec" href="{{ path('preparation_edit', {id: preparation.id}) }}">Modifier</a>
+</div>
+<p>Rendement : <strong>{{ m.qte(preparation.rendementQuantite) }} {{ preparation.rendementUnite.value }}</strong>{% if preparation.description %}, {{ preparation.description }}{% endif %}</p>
+<table>
+    <thead><tr><th>Ingrédient</th><th class="num">Quantité</th><th></th></tr></thead>
+    <tbody>
+    {% for l in preparation.lignes %}
+        <tr>
+            <td>{{ l.ingredient.nom }}</td>
+            <td class="num">{{ m.qte(l.quantite) }} {{ l.unite.value }}</td>
+            <td>{{ m.supprimer(path('preparation_ligne_delete', {id: l.id}), 'del_prepligne_' ~ l.id) }}</td>
+        </tr>
+    {% else %}
+        <tr><td colspan="3" class="muted">Aucun ingrédient.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+<h2>Ajouter un ingrédient</h2>
+<div class="card inline-form">
+    {{ form_start(form) }}{{ form_widget(form) }}<button class="btn">Ajouter</button>{{ form_end(form) }}
+</div>
+{% endblock %}

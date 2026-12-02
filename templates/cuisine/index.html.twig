@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+{% block title %}Cuisine{% endblock %}
+{% block head %}<meta http-equiv="refresh" content="15">{% endblock %}
+{% block body %}
+<div class="bar"><h1>Écran cuisine</h1><span class="muted">Actualisation automatique toutes les 15 s</span></div>
+{% set titres = {'en_attente': 'À préparer', 'en_preparation': 'En préparation', 'prete': 'Prêts à servir'} %}
+<div class="cols">
+{% for statut, lignes in colonnes %}
+    <div>
+        <h2>{{ titres[statut] }} ({{ lignes|length }})</h2>
+        {% for l in lignes %}
+        <div class="card ticket">
+            <div class="bar"><strong>{{ l.quantite }} × {{ l.plat.nom }}</strong><span class="badge">Table {{ l.commande.numeroTable }}</span></div>
+            {% if l.menuLibelle %}<div class="muted">{{ l.menuLibelle }}</div>{% endif %}
+            {% if l.commentaire %}<div><em>« {{ l.commentaire }} »</em></div>{% endif %}
+            <div class="muted">Envoyée à {{ l.commande.createdAt|date('H:i') }}</div>
+            {% set actions = statut == 'en_attente' ? {'en_preparation': 'Lancer', 'annulee': 'Annuler'} : (statut == 'en_preparation' ? {'prete': 'Prêt'} : {}) %}
+            {% for cible, libelle in actions %}
+            <form method="post" action="{{ path('cuisine_statut', {id: l.id}) }}" class="inline">
+                <input type="hidden" name="_token" value="{{ csrf_token('ligne_' ~ l.id) }}">
+                <input type="hidden" name="statut" value="{{ cible }}">
+                <button class="btn small {{ cible == 'annulee' ? 'danger' : 'ok' }}">{{ libelle }}</button>
+            </form>
+            {% endfor %}
+        </div>
+        {% else %}
+            <p class="muted">Rien ici.</p>
+        {% endfor %}
+    </div>
+{% endfor %}
+</div>
+{% endblock %}

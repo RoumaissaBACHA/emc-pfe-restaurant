@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+{% block title %}Inventaire{% endblock %}
+{% block body %}
+<h1>Inventaire physique</h1>
+<p class="muted">Saisissez la quantité comptée (laisser vide = non compté). Les écarts avec le stock théorique sont calculés et le stock est aligné sur le comptage.</p>
+<form method="post">
+    <input type="hidden" name="_token" value="{{ csrf_token('stock_inventaire') }}">
+    <table>
+        <thead><tr><th>Ingrédient</th><th>Stock théorique</th><th>Quantité comptée</th><th>Unité</th></tr></thead>
+        <tbody>
+        {% for i in ingredients %}
+            <tr>
+                <td>{{ i.nom }}</td>
+                <td>{{ i.stockActuel|number_format(i.stockActuel == i.stockActuel|round ? 0 : 2, ',', ' ') }} {{ i.uniteBase.value }}</td>
+                <td><input type="number" step="any" min="0" name="quantite[{{ i.id }}]"></td>
+                <td><select name="unite[{{ i.id }}]">{% for u in unites[i.uniteBase.value] %}<option value="{{ u.value }}">{{ u.value }}</option>{% endfor %}</select></td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    <p><button class="btn">Valider l’inventaire</button> <a href="{{ path('stock_index') }}">Annuler</a></p>
+</form>
+{% endblock %}

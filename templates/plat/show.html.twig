@@ -1,0 +1,56 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+{% block title %}{{ plat.nom }}{% endblock %}
+{% block body %}
+<div class="bar">
+    <h1>{{ plat.nom }}</h1>
+    <div>
+        <a class="btn sec" href="{{ path('plat_edit', {id: plat.id}) }}">Modifier</a>
+        {{ m.supprimer(path('plat_delete', {id: plat.id}), 'del_plat_' ~ plat.id) }}
+    </div>
+</div>
+<div class="grid">
+    <div class="card"><div class="muted">Prix TTC / HT</div><div class="kpi">{{ m.mad(plat.prixVente) }}</div><div class="muted">HT : {{ m.mad(plat.prixHt) }}</div></div>
+    <div class="card"><div class="muted">Coût matière (coût moyen actuel)</div><div class="kpi">{{ m.mad(cout) }}</div></div>
+    <div class="card"><div class="muted">Marge unitaire HT</div><div class="kpi">{{ m.mad(marge) }}</div><div class="muted">{{ plat.prixHt > 0 ? m.pct(marge / plat.prixHt) : '—' }}</div></div>
+    <div class="card"><div class="muted">Disponibilité</div>
+        {% if manquants %}<span class="badge danger">Indisponible</span><div class="muted">{{ manquants|join(', ') }}</div>{% else %}<span class="badge ok">Disponible</span>{% endif %}
+    </div>
+</div>
+<div class="card"><strong>Allergènes :</strong>
+    {% for a in allergenes.allergenes %}<span class="badge allergene">{{ a.label }}</span> {% endfor %}
+    {% if allergenes.allergenes is empty and allergenes.estComplet %}<span class="badge ok">Aucun allergène déclaré</span>{% endif %}
+    {% if allergenes.ingredientsInconnus %}<div class="badge warn">Information inconnue : {{ allergenes.ingredientsInconnus|join(', ') }}</div>{% endif %}
+    {% if allergenes.ingredientsAVerifier %}<div class="badge warn">À vérifier (incohérence) : {{ allergenes.ingredientsAVerifier|join(', ') }}</div>{% endif %}
+</div>
+
+<h2>Recette : ingrédients</h2>
+<table>
+    <thead><tr><th>Ingrédient</th><th class="num">Quantité</th><th class="num">Stock</th><th></th></tr></thead>
+    <tbody>
+    {% for l in plat.ingredients %}
+        <tr><td>{{ l.ingredient.nom }}</td><td class="num">{{ m.qte(l.quantite) }} {{ l.unite.value }}</td>
+            <td class="num">{{ m.qte(l.ingredient.stockActuel) }} {{ l.ingredient.uniteBase.value }}</td>
+            <td>{{ m.supprimer(path('plat_ingredient_delete', {id: l.id}), 'del_plating_' ~ l.id) }}</td></tr>
+    {% else %}
+        <tr><td colspan="4" class="muted">Aucun ingrédient direct.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+<div class="card inline-form">{{ form_start(formIng) }}{{ form_widget(formIng) }}<button class="btn">Ajouter l’ingrédient</button>{{ form_end(formIng) }}</div>
+
+<h2>Recette : préparations de base</h2>
+<table>
+    <thead><tr><th>Préparation</th><th class="num">Quantité</th><th></th></tr></thead>
+    <tbody>
+    {% for l in plat.preparations %}
+        <tr><td><a href="{{ path('preparation_show', {id: l.preparation.id}) }}">{{ l.preparation.nom }}</a></td>
+            <td class="num">{{ m.qte(l.quantite) }} {{ l.unite.value }}</td>
+            <td>{{ m.supprimer(path('plat_preparation_delete', {id: l.id}), 'del_platprep_' ~ l.id) }}</td></tr>
+    {% else %}
+        <tr><td colspan="3" class="muted">Aucune préparation de base.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+<div class="card inline-form">{{ form_start(formPrep) }}{{ form_widget(formPrep) }}<button class="btn">Ajouter la préparation</button>{{ form_end(formPrep) }}</div>
+{% endblock %}

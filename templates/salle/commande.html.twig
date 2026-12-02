@@ -1,0 +1,81 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+{% block title %}Table {{ commande.numeroTable }}{% endblock %}
+{% block body %}
+<div class="bar">
+    <h1>Table {{ commande.numeroTable }} <span class="muted">({{ commande.couverts }} couverts, {{ commande.statut.label }})</span></h1>
+    <a href="{{ path('salle_index') }}">← Commandes</a>
+</div>
+
+<table>
+    <thead><tr><th>Plat</th><th class="num">Qté</th><th class="num">Prix</th><th>Statut</th><th></th></tr></thead>
+    <tbody>
+    {% for l in commande.lignes %}
+        <tr>
+            <td>{{ l.plat.nom }}{% if l.menuLibelle %}<div class="muted">{{ l.menuLibelle }}</div>{% endif %}{% if l.commentaire %}<div class="muted">« {{ l.commentaire }} »</div>{% endif %}</td>
+            <td class="num">{{ l.quantite }}</td><td class="num">{{ m.mad(l.totalTtc) }}</td>
+            <td><span class="badge {{ l.statut.value == 'prete' ? 'ok' : (l.statut.value == 'annulee' ? 'danger' : '') }}">{{ l.statut.label }}</span></td>
+            <td>
+                {% for cible, libelle in {'servie': 'Servi', 'annulee': 'Annuler'} %}
+                    {% if (cible == 'servie' and l.statut.value == 'prete') or (cible == 'annulee' and l.statut.value == 'en_attente') %}
+                    <form method="post" action="{{ path('salle_ligne', {id: l.id}) }}" class="inline">
+                        <input type="hidden" name="_token" value="{{ csrf_token('ligne_' ~ l.id) }}">
+                        <input type="hidden" name="statut" value="{{ cible }}">
+                        <button class="btn small {{ cible == 'servie' ? 'ok' : 'danger' }}">{{ libelle }}</button>
+                    </form>
+                    {% endif %}
+                {% endfor %}
+            </td>
+        </tr>
+    {% else %}
+        <tr><td colspan="5" class="muted">Aucun plat saisi.</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr><th colspan="2">Total TTC</th><th class="num">{{ m.mad(commande.totalTtc) }}</th><th colspan="2"></th></tr></tfoot>
+</table>
+
+{% if not commande.statut.estCloturee %}
+<h2>Ajouter un plat</h2>
+<div class="card">
+    <form method="post" action="{{ path('salle_ajout_plat', {id: commande.id}) }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('salle_ajout_' ~ commande.id) }}">
+        <select name="plat" required>
+            <option value="">Choisir…</option>
+            {% for p in plats %}<option value="{{ p.id }}" {{ p.disponible ? '' : 'disabled' }}>{{ p.categorie.label }} — {{ p.nom }} ({{ m.mad(p.prixVente) }}){{ p.disponible ? '' : ' — INDISPONIBLE' }}</option>{% endfor %}
+        </select>
+        <input type="number" name="quantite" min="1" value="1" style="width:4.5rem">
+        <input name="commentaire" placeholder="Remarque (cuisson, sans…)" maxlength="255">
+        <button class="btn">Ajouter</button>
+    </form>
+</div>
+
+{% for menu in menus %}
+<div class="card">
+    <strong>{{ menu.nom }}</strong> <span class="muted">{{ m.mad(menu.prix) }}</span>
+    {% if not menu.estDisponible %}<span class="badge danger">indisponible</span>{% else %}
+    <form method="post" action="{{ path('salle_ajout_menu', {id: commande.id}) }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('salle_ajout_' ~ commande.id) }}">
+        <input type="hidden" name="menu" value="{{ menu.id }}">
+        {% for e in menu.etapes %}
+            <label style="display:inline">{{ e.nom }}
+                <select name="choix[{{ e.id }}]" required>
+                    {% for p in e.plats %}<option value="{{ p.id }}" {{ p.disponible and p.actif ? '' : 'disabled' }}>{{ p.nom }}{{ p.disponible ? '' : ' (indispo)' }}</option>{% endfor %}
+                </select>
+            </label>
+        {% endfor %}
+        <button class="btn">Ajouter le menu</button>
+    </form>
+    {% endif %}
+</div>
+{% endfor %}
+
+{% if commande.statut.value == 'ouverte' and commande.lignes|length > 0 %}
+<form method="post" action="{{ path('salle_envoyer', {id: commande.id}) }}">
+    <input type="hidden" name="_token" value="{{ csrf_token('salle_envoyer_' ~ commande.id) }}">
+    <button class="btn ok">Envoyer en cuisine</button>
+</form>
+{% elseif commande.statut.value == 'envoyee' %}
+    <p class="muted">Pour ajouter d’autres plats à une commande déjà envoyée, utilisez les formulaires ci-dessus : ils partent directement en cuisine.</p>
+{% endif %}
+{% endif %}
+{% endblock %}

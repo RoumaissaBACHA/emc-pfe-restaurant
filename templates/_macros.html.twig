@@ -1,0 +1,12 @@
+{% macro mad(v) %}{{ v|number_format(2, ',', ' ') }} MAD{% endmacro %}
+
+{% macro qte(v) %}{% set d = (v == (v|round)) ? 0 : 2 %}{{ v|number_format(d, ',', ' ') }}{% endmacro %}
+
+{% macro pct(v) %}{{ (v * 100)|number_format(1, ',', ' ') }} %{% endmacro %}
+
+{% macro supprimer(url, token_id, libelle) %}
+<form method="post" action="{{ url }}" class="inline" onsubmit="return confirm('Confirmer la suppression ?');">
+    <input type="hidden" name="_token" value="{{ csrf_token(token_id) }}">
+    <button class="btn danger small">{{ libelle|default('Supprimer') }}</button>
+</form>
+{% endmacro %}

@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+{% block title %}Stock{% endblock %}
+{% block body %}
+<div class="bar">
+    <h1>Stock et achats</h1>
+    <div><a class="btn" href="{{ path('stock_inventaire') }}">Inventaire physique</a> <a class="btn sec" href="{{ path('stock_perte') }}">Déclarer une perte</a></div>
+</div>
+
+<div class="card">
+    <h2 style="margin-top:0">Réceptionner un achat</h2>
+    <form method="post" action="{{ path('stock_achat') }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('stock_achat') }}">
+        <select name="produit" required>
+            <option value="">Produit fournisseur…</option>
+            {% for p in produits %}<option value="{{ p.id }}">{{ p.ingredient.nom }} — {{ p.designation }} ({{ m.qte(p.conditionnementQuantite) }} {{ p.conditionnementUnite.value }}, {{ p.fournisseur.nom }})</option>{% endfor %}
+        </select>
+        <input type="number" name="nombre" min="0.001" step="any" value="1" required style="width:6rem"> conditionnement(s)
+        <button class="btn">Enregistrer l’achat</button>
+    </form>
+</div>
+
+<table>
+    <thead><tr><th>Ingrédient</th><th class="num">Stock</th><th class="num">Seuil</th><th class="num">Coût moyen</th></tr></thead>
+    <tbody>
+    {% for i in ingredients %}
+        <tr class="{{ i.estEnAlerte ? 'alerte' : '' }}">
+            <td><a href="{{ path('ingredient_show', {id: i.id}) }}">{{ i.nom }}</a></td>
+            <td class="num">{{ m.qte(i.stockActuel) }} {{ i.uniteBase.value }}</td>
+            <td class="num">{{ m.qte(i.seuilAlerte) }}</td>
+            <td class="num">{{ i.coutMoyenUnitaire|number_format(4, ',', ' ') }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<h2>Derniers mouvements</h2>
+<table>
+    <thead><tr><th>Date</th><th>Ingrédient</th><th>Type</th><th class="num">Quantité</th><th class="num">Stock après</th></tr></thead>
+    <tbody>
+    {% for mv in mouvements %}
+        <tr>
+            <td>{{ mv.createdAt|date('d/m H:i') }}</td><td>{{ mv.ingredient.nom }}</td>
+            <td>{{ mv.type.label }}{% if mv.motif %} <span class="badge">{{ mv.motif.label }}</span>{% endif %}</td>
+            <td class="num">{{ mv.quantite > 0 ? '+' : '' }}{{ m.qte(mv.quantite) }}</td><td class="num">{{ m.qte(mv.stockApres) }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

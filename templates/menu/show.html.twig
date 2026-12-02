@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+{% block title %}{{ menu.nom }}{% endblock %}
+{% block body %}
+<div class="bar"><h1>{{ menu.nom }} <span class="muted">{{ m.mad(menu.prix) }}</span></h1><a class="btn sec" href="{{ path('menu_edit', {id: menu.id}) }}">Modifier</a></div>
+<p class="muted">Un menu n’est pas un plat : chaque étape propose plusieurs plats au choix. À la commande, le client choisit un plat par étape et le prix du menu est réparti entre les plats choisis.</p>
+<table>
+    <thead><tr><th>Ordre</th><th>Étape</th><th>Plats au choix</th><th></th></tr></thead>
+    <tbody>
+    {% for e in menu.etapes %}
+        <tr>
+            <td>{{ e.ordre }}</td><td>{{ e.nom }}</td>
+            <td>{% for p in e.plats %}{{ p.nom }}{% if not p.disponible %} <span class="badge danger">indispo</span>{% endif %}{{ not loop.last ? ', ' : '' }}{% endfor %}</td>
+            <td>{{ m.supprimer(path('menu_etape_delete', {id: e.id}), 'del_etape_' ~ e.id) }}</td>
+        </tr>
+    {% else %}
+        <tr><td colspan="4" class="muted">Aucune étape.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+<h2>Ajouter une étape</h2>
+<div class="card">{{ form_start(form) }}{{ form_widget(form) }}<button class="btn">Ajouter l’étape</button>{{ form_end(form) }}</div>
+{% endblock %}

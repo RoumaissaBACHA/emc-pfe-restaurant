@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+{% block title %}Carte{% endblock %}
+{% block body %}
+<h1>La carte</h1>
+<p class="muted">Prix TTC. Les allergènes sont déduits des produits achetés (Open Food Facts ou saisie du gérant). En cas de doute, demandez à l’équipe.</p>
+{% for groupe in groupes %}
+    <h2>{{ groupe.categorie.label }}</h2>
+    <div class="grid">
+    {% for item in groupe.plats %}
+        <div class="card">
+            <div class="bar"><strong>{{ item.plat.nom }}</strong><span>{{ m.mad(item.plat.prixVente) }}</span></div>
+            {% if item.plat.description %}<div class="muted">{{ item.plat.description }}</div>{% endif %}
+            {% if not item.plat.disponible %}<p><span class="badge danger">Indisponible actuellement</span></p>{% endif %}
+            <p>
+                {% for a in item.allergenes.allergenes %}<span class="badge allergene">{{ a.label }}</span> {% endfor %}
+                {% if item.allergenes.allergenes is empty and item.allergenes.estComplet %}<span class="badge ok">Aucun allergène déclaré</span>{% endif %}
+                {% if not item.allergenes.estComplet %}
+                    <span class="badge warn" title="À vérifier : {{ (item.allergenes.ingredientsInconnus|merge(item.allergenes.ingredientsAVerifier))|join(', ') }}">⚠ Information allergènes incomplète, demandez au serveur</span>
+                {% endif %}
+            </p>
+        </div>
+    {% endfor %}
+    </div>
+{% endfor %}
+{% if menus %}
+    <h2>Menus</h2>
+    <div class="grid">
+    {% for menu in menus %}
+        <div class="card">
+            <div class="bar"><strong>{{ menu.nom }}</strong><span>{{ m.mad(menu.prix) }}</span></div>
+            {% if menu.description %}<div class="muted">{{ menu.description }}</div>{% endif %}
+            <ul>{% for etape in menu.etapes %}<li><strong>{{ etape.nom }}</strong> : {% for p in etape.plats %}{{ p.nom }}{{ not loop.last ? ' / ' : '' }}{% endfor %}</li>{% endfor %}</ul>
+            {% if not menu.estDisponible %}<span class="badge danger">Indisponible actuellement</span>{% endif %}
+        </div>
+    {% endfor %}
+    </div>
+{% endif %}
+{% endblock %}

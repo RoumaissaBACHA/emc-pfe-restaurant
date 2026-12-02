@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+{% block title %}Salle{% endblock %}
+{% block body %}
+<h1>Salle : commandes en cours</h1>
+<div class="card">
+    <form method="post" action="{{ path('salle_nouvelle') }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('salle_nouvelle') }}">
+        <label style="display:inline">Table <input name="table" required style="width:6rem"></label>
+        <label style="display:inline">Couverts <input type="number" name="couverts" min="1" value="2" style="width:5rem"></label>
+        <button class="btn">Ouvrir une commande</button>
+    </form>
+</div>
+<table>
+    <thead><tr><th>Table</th><th>Couverts</th><th>Statut</th><th>Plats</th><th class="num">Total TTC</th><th></th></tr></thead>
+    <tbody>
+    {% for c in commandes %}
+        <tr>
+            <td><strong>{{ c.numeroTable }}</strong></td><td>{{ c.couverts }}</td><td>{{ c.statut.label }}</td>
+            <td>{{ c.lignes|length }}</td><td class="num">{{ m.mad(c.totalTtc) }}</td>
+            <td><a class="btn small" href="{{ path('salle_commande', {id: c.id}) }}">Ouvrir</a></td>
+        </tr>
+    {% else %}
+        <tr><td colspan="6" class="muted">Aucune commande en cours.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+{% block title %}Fournisseurs{% endblock %}
+{% block body %}
+<div class="bar"><h1>Fournisseurs</h1><a class="btn" href="{{ path('fournisseur_new') }}">+ Nouveau fournisseur</a></div>
+<table>
+    <thead><tr><th>Nom</th><th>Contact</th><th>Email</th><th>Téléphone</th><th class="num">Délai (j)</th><th class="num">Produits</th><th></th></tr></thead>
+    <tbody>
+    {% for f in fournisseurs %}
+        <tr>
+            <td>{{ f.nom }}</td><td>{{ f.contact }}</td><td>{{ f.email }}</td><td>{{ f.telephone }}</td>
+            <td class="num">{{ f.delaiLivraisonJours }}</td><td class="num">{{ f.produits|length }}</td>
+            <td>
+                <a class="btn small sec" href="{{ path('fournisseur_edit', {id: f.id}) }}">Modifier</a>
+                {{ m.supprimer(path('fournisseur_delete', {id: f.id}), 'del_fournisseur_' ~ f.id) }}
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

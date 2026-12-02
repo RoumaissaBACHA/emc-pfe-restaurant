@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+{% block title %}Résultat d’inventaire{% endblock %}
+{% block body %}
+<h1>Résultat de l’inventaire</h1>
+<table>
+    <thead><tr><th>Ingrédient</th><th class="num">Théorique</th><th class="num">Compté</th><th class="num">Écart</th><th class="num">Valeur de l’écart</th></tr></thead>
+    <tbody>
+    {% for e in ecarts %}
+        <tr class="{{ e.ecart != 0 ? 'alerte' : '' }}">
+            <td>{{ e.ingredient.nom }}</td>
+            <td class="num">{{ m.qte(e.theorique) }} {{ e.ingredient.uniteBase.value }}</td>
+            <td class="num">{{ m.qte(e.compte) }}</td>
+            <td class="num">{{ e.ecart > 0 ? '+' : '' }}{{ m.qte(e.ecart) }}</td>
+            <td class="num">{{ m.mad(e.valeur) }}</td>
+        </tr>
+    {% else %}
+        <tr><td colspan="5" class="muted">Aucun ingrédient compté.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+<p><a class="btn" href="{{ path('stock_index') }}">Retour au stock</a></p>
+{% endblock %}
